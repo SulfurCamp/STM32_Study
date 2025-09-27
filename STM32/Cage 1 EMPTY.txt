@@ -1,0 +1,141 @@
+Cage 1 EMPTY 
+Cage 2 EMPTY
+
+초기화면이야 근데 이제 만약에 사용자가 케이지를 사용하게 되면 역으로 서버에서 Cage의 상태를 알려줄거야 
+예를들어 사용자가 1번을 사용하기 시작했어 그러면
+Cage 1 USING 
+Cage 2 EMPTY
+
+초기화면이 이렇게 보이겠지 
+그리고 여기서 Cage1 문자를 누르면 Cage1에 있는 센서들의 상태를 보여주는 페이지로 넘어갈거야
+그 화면은 조도값 온도값 센서값이 실시간으로 업데이트 되서 출력이 될 것이고 창문(서보모터), DC모터(선풍기), 내부LED의 상태가 보여질거야 이를테면
+H:40 I:40 T:40
+WNOFFDCOFFLDOFF
+이 화면이 나올거야 여기서 1행은 실시간으로 서버에 업데이트 되는 센서값들이 보여지게 하고 2행은 현재 서버에 업데이트된 엑츄에이터의 상태를 보여지게 하는거야
+여기서 예를들어 WIN 또는 DC또는 LD를 누르게 되면 서버에 상태를 업데이트하기 위한 값을 전송하는거지 
+저 예시 화면을 기준으로 WIN을 누르면 WIN을 켜야하는 ON상태를 서버에 보내는거지
+이해했어 설명해봐
+
+와이파이 달아서 정태 서버에 연결하기 퀘스트
+
+
+
+
+#include <SoftwareSerial.h>
+
+SoftwareSerial BTSerial(10, 11); // RX, TX
+
+int xPin = A0;
+int yPin = A1;
+int swPin = 2;
+
+int xVal, yVal;
+bool btnPressed;
+
+void setup() {
+  Serial.begin(115200);
+  BTSerial.begin(9600);
+
+  pinMode(swPin, INPUT_PULLUP); // 조이스틱 스위치는 풀업 사용
+
+  Serial.println("블루투스 연결 대기중...");
+}
+
+void loop() {
+  xVal = analogRead(xPin);
+  yVal = analogRead(yPin);
+  btnPressed = digitalRead(swPin) == LOW;
+
+  // 정확한 4방향만 검출
+  if (xVal < 300) {
+    sendDirection("LEFT");
+  } else if (xVal > 700) {
+    sendDirection("RIGHT");
+  } else if (yVal < 300) {
+    sendDirection("UP");
+  } else if (yVal > 700) {
+    sendDirection("DOWN");
+  } else if (btnPressed) {
+    sendDirection("PUSH");
+  }
+
+  delay(200); // 중복 방지 간단 딜레이
+}
+
+void sendDirection(const char* dir) {
+  String msg = "[HM_CON]KEY@" + String(dir) + "\n";
+  BTSerial.print(msg);
+  Serial.print("Sent: ");
+  Serial.print(msg);
+}
+
+
+gpt 피드백
+
+이제 서버에 관리자의 컨트롤 내용을 보내기 위한 데이터의 형식을 정리해야해 
+아두이노의 초기 화면
+
+Cage 1 Using <
+Cage 2 Using 
+
+화살표가 이동할거야 그리고 지금 서버에 어떤 케이지를 골랐는지도 보내야해 케이지마다 제어를 해야하니까 케이지마다 LED WIN DC가 있을거란 말이야 
+그러니까 Cage1에 들어갔다. Cage2에 들어갔다. 이 행동 또한 서버에서 알게해야해 그래야 서버가 아 어떤 케이지의 어떤 제어를 해야겠구나를 알거란 말이야
+다시 돌아와서 Cage1을 입력했다는 것을 서버에 보내야 해 근데 지금 보니까 어떤식으로 블루투스 클라이언트에 전송이 되는지를 보면
+pi@pi30:~/iot_socket/iot_client_Bluetooth $ ./iot_client_bluetooth 127.0.0.1 5000 HJY_BLT
+SRV:[HJY_BLT] New connected! (ip:127.0.0.1,fd:4,sockcnt:1)
+ARD:[HM_CON]ACT@DCON
+ARD:[HM_CON]ACT@DCON
+ARD:[HM_CON]ACT@WINON
+ARD:[HM_CON]ACT@WINON
+ARD:[HM_CON]ACT@LDON
+ARD:[HM_CON]ACT@LDON
+ARD:[HM_CON]ACT@LDON
+ARD:[HM_CON]ACT@LDON
+ARD:[HM_CON]ACT@LDON
+ARD:[HM_CON]ACT@LDON
+ARD:[HM_CON]ACT@LDON
+
+이런식으로 보내지고 있어 즉, 데이터 형식은 저런 형태로 보내야 할거야 
+
+케이지1을 선택했다는 것을 [HM_CON]CO@IN 으로 할게 그리고 케이지2를 선택했다는 것을 [HM_CON]CT@IN 으로 할게
+그러면 우리가 케이지를 선택하면 저게 보내지겠지 그리고 이제 케이지1에 들어갔어
+그러면 그 안에는 서버에서 블루투스를 통해서 전해준 환경 데이터를 업로드해야하고 
+그 밑에는 지금 형식처럼  WOFF DOFF LOFF 이걸 쓰자 그러면 만약에 창문을 열고 싶어 그러면 저기서 W를 누르겠지? 그러면 아두이노는 블루투스를 통해서 서버에게 [HM_CON]CO@WIN@ON 형식으로 보내게 하자 그리고 만약에 WON상태에서 창문을 닫고 싶어 그러면 [HM_CON]CO@WIN@OFF를 보내게 하자
+마찬가지로 DOFF 상태에서 D를 누르면 [HM_CON]CO@DC@ON DON상태에서 D를 누르면 [HM_CON]CO@DC@OFF 를 보내게하고 LOFF상태에서 L을 누르면 [HM_CON]CO@LD@ON을 보내게 하고 LON상태에서 L을 누르면 [HM_CON]CO@LD@OFF를 보내게 하는거지 그리고 지금 고민인게 서버의 데이터가 어떤식으로 저장되있느냐에 차이겠지만 내가 케이지에 들어가고 들어가지 않고에 대한 값을 서버에 보내야할까? LCD화면에서 케이지1을 나와서 케이지2를 들어가는 행동을 서버에 굳이 보낼 필요는 없을 것 같아 왜냐면 예를들어 내가 케이지1에서 컨트롤을 하다가 케이지2를 들어가서 컨트롤을 해야해 그러면 어차피 명령을 보낼때
+케이지1은 CO 케이지2는 CT 이런식으로 하고 [HM_CON]CO@WN@ON 또는 [HM_CON]CT@WN@ON 이렇게 명령의 앞에 어느케이지인 것인지를 명시를 해서 서버에 보내면 내가 어느케이지에서 보냈다는 것을 서버에서도 알 수 있잖아
+너 생각은 어떤지 말해주고 만약에 내 생각이 괜찮다고 생각하면 서버에 보내야할 데이터의 형식을 표로 정리해줘
+
+
+
+
+1행 아직 건들지말자 지금처럼 둬
+2행 _WOFF_DOFF_LOFF<
+
+
+
+
+
+1행 생략
+2행 (공백)>OFF(공백)DOFF(공백)LOFF.
+
+이렇게 나와 근데 내가 원하는건
+>WOFF(공백)DOFF(공백)LOFF.이거야 
+그리고>는 공백에서만 다니게해야하고 그리고 . 자리에 커서가 갈때는 .을 지우고 >만 보이게 하라고 즉,
+(공백)WOFF(공백)DOFF(공백)LOFF>
+이렇게 되게 
+
+
+
+> 0, 5, 10, 15에서만 움직이게 할 것
+WOFF는 각각 1234자리에 위치해 있을 것임
+WOFF 에서 WON으로 바뀌면 123에서만 출력되고 4는 아무것도 안나오고 있어야함
+D, L도 마찬가지 
+
+
+
+
+
+
+
+
+

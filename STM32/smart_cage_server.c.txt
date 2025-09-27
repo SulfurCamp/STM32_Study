@@ -1,0 +1,142 @@
+// smart_cage_server.c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <pthread.h>
+#include <arpa/inet.h>
+#include <signal.h>
+#include <fcntl.h>
+#include <sys/socket.h>
+#include <sys/types.h>
+#include <errno.h>
+
+#define BUF_SIZE 1024
+#define MAX_CLIENT 100
+
+char id_file[] = "idpasswd.txt";
+
+typedef struct {
+    int sock;
+    struct sockaddr_in addr;
+} client_info;
+
+void error_handling(char *msg);
+void *handle_client(void *arg);
+int authenticate_user(const char *msg);
+void strip_newline(char *s);
+
+int main(int argc, char *argv[]) {
+    int serv_sock, clnt_sock;
+    struct sockaddr_in serv_adr, clnt_adr;
+    socklen_t adr_sz;
+    pthread_t t_id;
+    int port;
+
+    if (argc != 2) {
+        printf("Usage : %s <port>\n", argv[0]);
+        exit(1);
+    }
+
+    port = atoi(argv[1]);
+    serv_sock = socket(PF_INET, SOCK_STREAM, 0);
+    if (serv_sock == -1)
+        error_handling("socket() error");
+
+    memset(&serv_adr, 0, sizeof(serv_adr));
+    serv_adr.sin_family = AF_INET;
+    serv_adr.sin_addr.s_addr = htonl(INADDR_ANY);
+    serv_adr.sin_port = htons(port);
+
+    if (bind(serv_sock, (struct sockaddr*)&serv_adr, sizeof(serv_adr)) == -1)
+        error_handling("bind() error");
+
+    if (listen(serv_sock, 5) == -1)
+        error_handling("listen() error");
+
+    printf("Server started on port %d\n", port);
+
+    while (1) {
+        adr_sz = sizeof(clnt_adr);
+        clnt_sock = accept(serv_sock, (struct sockaddr*)&clnt_adr, &adr_sz);
+        if (clnt_sock == -1) continue;
+
+        client_info *cinfo = malloc(sizeof(client_info));
+        cinfo->sock = clnt_sock;
+        cinfo->addr = clnt_adr;
+
+        pthread_create(&t_id, NULL, handle_client, (void*)cinfo);
+        pthread_detach(t_id);
+    }
+
+    close(serv_sock);
+    return 0;
+}
+
+void *handle_client(void *arg) {
+    client_info *cinfo = (client_info*)arg;
+    int sock = cinfo->sock;
+    char msg[BUF_SIZE];
+    int str_len;
+
+    free(arg);
+
+    // 인증 처리
+    str_len = read(sock, msg, BUF_SIZE - 1);
+    if (str_len <= 0) {
+        close(sock);
+        return NULL;
+    }
+
+    msg[str_len] = 0;
+    strip_newline(msg);
+    if (!authenticate_user(msg)) {
+        write(sock, "Authentication Failed\n", 23);
+        close(sock);
+        return NULL;
+    }
+
+    write(sock, "Authentication Success\n", 24);
+
+    while ((str_len = read(sock, msg, BUF_SIZE - 1)) > 0) {
+        msg[str_len] = 0;
+        printf("Received: %s\n", msg);
+
+        if (write(sock, msg, str_len) <= 0) break;
+    }
+
+    close(sock);
+    return NULL;
+}
+
+int authenticate_user(const char *msg) {
+    char id[64], pw[64], line[128];
+    FILE *fp;
+
+    if (sscanf(msg, "[%63[^:]:%63[^]]]", id, pw) != 2) return 0;
+
+    fp = fopen(id_file, "r");
+    if (!fp) return 0;
+
+    while (fgets(line, sizeof(line), fp)) {
+        char fid[64], fpw[64];
+        if (sscanf(line, "%63s %63s", fid, fpw) == 2) {
+            if (strcmp(fid, id) == 0 && strcmp(fpw, pw) == 0) {
+                fclose(fp);
+                return 1;
+            }
+        }
+    }
+
+    fclose(fp);
+    return 0;
+}
+
+void strip_newline(char *s) {
+    s[strcspn(s, "\r\n")] = 0;
+}
+
+void error_handling(char *msg) {
+    perror(msg);
+    exit(1);
+}

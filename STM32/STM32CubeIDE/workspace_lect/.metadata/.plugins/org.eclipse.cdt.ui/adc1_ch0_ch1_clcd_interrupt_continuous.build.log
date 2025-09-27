@@ -1,0 +1,10 @@
+09:33:50 **** Incremental Build of configuration Debug for project adc1_ch0_ch1_clcd_interrupt_continuous ****
+make -j8 all 
+arm-none-eabi-size  adc1_ch0_ch1_clcd_interrupt_continuous.elf 
+   text	   data	    bss	    dec	    hex	filename
+  30272	    468	   2156	  32896	   8080	adc1_ch0_ch1_clcd_interrupt_continuous.elf
+Finished building: default.size.stdout
+ 
+
+09:33:51 Build Finished. 0 errors, 0 warnings. (took 268ms)
+

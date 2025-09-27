@@ -1,0 +1,14 @@
+../Core/Src/main.c:87:5:main	3
+../Core/Src/main.c:167:6:SystemClock_Config	3
+../Core/Src/main.c:214:13:MX_I2C1_Init	2
+../Core/Src/main.c:248:13:MX_USART2_UART_Init	2
+../Core/Src/main.c:281:13:MX_USART6_UART_Init	2
+../Core/Src/main.c:314:13:MX_GPIO_Init	1
+../Core/Src/main.c:357:6:MX_GPIO_LED_ON	1
+../Core/Src/main.c:361:6:MX_GPIO_LED_OFF	1
+../Core/Src/main.c:365:6:MX_GPIO_TEST_LED_ON	1
+../Core/Src/main.c:369:6:MX_GPIO_TEST_LED_OFF	1
+../Core/Src/main.c:373:6:bluetooth_Event	10
+../Core/Src/main.c:439:1:__io_putchar	1
+../Core/Src/main.c:447:6:HAL_UART_RxCpltCallback	7
+../Core/Src/main.c:488:6:Error_Handler	1

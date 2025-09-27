@@ -1,0 +1,10 @@
+09:33:52 **** Incremental Build of configuration Debug for project nucleo_f411re_uart2_printf_uart6_bt_clcd_dht11 ****
+make -j8 all 
+arm-none-eabi-size  nucleo_f411re_uart2_printf_uart6_bt_clcd_dht11.elf 
+   text	   data	    bss	    dec	    hex	filename
+  22724	    104	   2256	  25084	   61fc	nucleo_f411re_uart2_printf_uart6_bt_clcd_dht11.elf
+Finished building: default.size.stdout
+ 
+
+09:33:52 Build Finished. 0 errors, 0 warnings. (took 255ms)
+

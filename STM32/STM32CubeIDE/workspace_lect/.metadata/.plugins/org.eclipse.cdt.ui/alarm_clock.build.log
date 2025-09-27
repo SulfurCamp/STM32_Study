@@ -1,0 +1,10 @@
+09:33:51 **** Incremental Build of configuration Debug for project alarm_clock ****
+make -j8 all 
+arm-none-eabi-size  alarm_clock.elf 
+   text	   data	    bss	    dec	    hex	filename
+  28084	    144	   2232	  30460	   76fc	alarm_clock.elf
+Finished building: default.size.stdout
+ 
+
+09:33:51 Build Finished. 0 errors, 0 warnings. (took 252ms)
+

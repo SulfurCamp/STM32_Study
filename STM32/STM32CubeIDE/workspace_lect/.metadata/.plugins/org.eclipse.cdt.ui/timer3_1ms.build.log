@@ -1,0 +1,10 @@
+09:33:55 **** Incremental Build of configuration Debug for project timer3_1ms ****
+make -j8 all 
+arm-none-eabi-size  timer3_1ms.elf 
+   text	   data	    bss	    dec	    hex	filename
+  15932	    108	   2204	  18244	   4744	timer3_1ms.elf
+Finished building: default.size.stdout
+ 
+
+09:33:55 Build Finished. 0 errors, 0 warnings. (took 256ms)
+

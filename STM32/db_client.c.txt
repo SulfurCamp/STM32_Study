@@ -1,0 +1,82 @@
+// db_client.c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <arpa/inet.h>
+#include <mysql/mysql.h>
+
+#define BUF_SIZE 1024
+#define ARR_CNT 5
+
+void strip_newline(char *s);
+
+int main(int argc, char *argv[]) {
+    int serv_sock, clnt_sock;
+    struct sockaddr_in serv_adr, clnt_adr;
+    socklen_t adr_sz;
+    int port;
+    char msg[BUF_SIZE];
+
+    MYSQL *conn;
+    MYSQL_RES *result;
+    MYSQL_ROW row;
+
+    if (argc != 2) {
+        printf("Usage : %s <port>\n", argv[0]);
+        exit(1);
+    }
+
+    port = atoi(argv[1]);
+
+    conn = mysql_init(NULL);
+    if (!mysql_real_connect(conn, "localhost", "smartcage", "smartcage", "smartcage", 0, NULL, 0)) {
+        fprintf(stderr, "MySQL Error: %s\n", mysql_error(conn));
+        exit(1);
+    }
+
+    serv_sock = socket(PF_INET, SOCK_STREAM, 0);
+    memset(&serv_adr, 0, sizeof(serv_adr));
+    serv_adr.sin_family = AF_INET;
+    serv_adr.sin_addr.s_addr = htonl(INADDR_ANY);
+    serv_adr.sin_port = htons(port);
+
+    bind(serv_sock, (struct sockaddr*)&serv_adr, sizeof(serv_adr));
+    listen(serv_sock, 5);
+
+    printf("DB client running on port %d\n", port);
+
+    while (1) {
+        adr_sz = sizeof(clnt_adr);
+        clnt_sock = accept(serv_sock, (struct sockaddr*)&clnt_adr, &adr_sz);
+
+        int str_len = read(clnt_sock, msg, BUF_SIZE - 1);
+        if (str_len <= 0) {
+            close(clnt_sock);
+            continue;
+        }
+
+        msg[str_len] = 0;
+        strip_newline(msg);
+
+        if (strncmp(msg, "[SQL]", 5) == 0) {
+            char *cmd = msg + 5;
+
+            if (strstr(cmd, "CREATECAGE")) {
+                if (!mysql_query(conn, "INSERT INTO Cage (is_available, user_id) VALUES (1, NULL)"))
+                    printf("CREATECAGE Success\n");
+                else
+                    fprintf(stderr, "CREATECAGE ERROR: %s\n", mysql_error(conn));
+            }
+        }
+
+        close(clnt_sock);
+    }
+
+    mysql_close(conn);
+    return 0;
+}
+
+void strip_newline(char *s) {
+    s[strcspn(s, "\r\n")] = '\0';
+}

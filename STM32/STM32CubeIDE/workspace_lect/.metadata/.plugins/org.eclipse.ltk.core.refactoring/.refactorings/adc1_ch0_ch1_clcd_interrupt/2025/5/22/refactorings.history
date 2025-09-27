@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename resource &apos;adc1_ch0_ch1_clcd2/adc1_ch0_ch1_clcd.ioc&apos; to &apos;adc1_ch0_ch1_clcd2.ioc&apos;" description="Rename resource &apos;adc1_ch0_ch1_clcd.ioc&apos;" flags="7" id="org.eclipse.ltk.core.refactoring.rename.resource" input="adc1_ch0_ch1_clcd.ioc" name="adc1_ch0_ch1_clcd2.ioc" stamp="1748573789323" updateReferences="true"/>
+</session>

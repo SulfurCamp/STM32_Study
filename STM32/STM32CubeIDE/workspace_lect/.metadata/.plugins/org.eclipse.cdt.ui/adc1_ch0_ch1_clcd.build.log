@@ -1,0 +1,10 @@
+09:33:49 **** Incremental Build of configuration Debug for project adc1_ch0_ch1_clcd ****
+make -j8 all 
+arm-none-eabi-size  adc1_ch0_ch1_clcd.elf 
+   text	   data	    bss	    dec	    hex	filename
+  29864	    468	   2140	  32472	   7ed8	adc1_ch0_ch1_clcd.elf
+Finished building: default.size.stdout
+ 
+
+09:33:49 Build Finished. 0 errors, 0 warnings. (took 250ms)
+

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename resource &apos;ledkey_module_getkey/ledkey_module_ksh.ioc&apos; to &apos;ledkey_module_getkey.ioc&apos;" description="Rename resource &apos;ledkey_module_ksh.ioc&apos;" flags="7" id="org.eclipse.ltk.core.refactoring.rename.resource" input="ledkey_module_ksh.ioc" name="ledkey_module_getkey.ioc" stamp="1748233019390" updateReferences="true"/>
+</session>

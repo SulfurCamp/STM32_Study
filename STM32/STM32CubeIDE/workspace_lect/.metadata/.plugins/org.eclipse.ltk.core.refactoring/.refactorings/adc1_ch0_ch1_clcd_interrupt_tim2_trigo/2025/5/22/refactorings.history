@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename resource &apos;adc1_ch0_ch1_clcd_interrupt_tim2_trigo/adc1_ch0_ch1_clcd_interrupt.ioc&apos; to &apos;adc1_ch0_ch1_clcd_interrupt_tim2_trigo.ioc&apos;" description="Rename resource &apos;adc1_ch0_ch1_clcd_interrupt.ioc&apos;" flags="7" id="org.eclipse.ltk.core.refactoring.rename.resource" input="adc1_ch0_ch1_clcd_interrupt.ioc" name="adc1_ch0_ch1_clcd_interrupt_tim2_trigo.ioc" stamp="1748575777685" updateReferences="true"/>
+</session>

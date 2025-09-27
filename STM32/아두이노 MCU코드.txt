@@ -1,0 +1,186 @@
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+#include <SoftwareSerial.h>
+
+// 블루투스 통신
+SoftwareSerial BTSerial(10, 11); // RX, TX
+
+// 조이스틱 핀
+int xPin = A0;
+int yPin = A1;
+int swPin = 2;
+
+// LCD 설정
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+int xVal, yVal;
+bool btnPressed;
+
+int currentPage = 0; // 0: 메인화면, 1: 케이지 상세
+int selectedCage = 0; // 0: Cage 1, 1: Cage 2
+int selectedCursor = 0; // 0: WN, 1: DC, 2: LD, 3: Return
+const int maxCursor = 3;
+
+String sensorLine = "H:40 I:40 T:40";
+
+bool wnStatus[2] = { false, false };
+bool dcStatus[2] = { false, false };
+bool ldStatus[2] = { false, false };
+
+unsigned long lastMoveTime = 0;
+const unsigned long moveDelay = 300;
+
+void setup() {
+  Serial.begin(115200);
+  BTSerial.begin(9600);
+
+  pinMode(swPin, INPUT_PULLUP);
+  lcd.init();
+  lcd.backlight();
+
+  showMainPage();
+}
+
+void loop() {
+  xVal = analogRead(xPin);
+  yVal = analogRead(yPin);
+  btnPressed = (digitalRead(swPin) == LOW);
+
+  if (millis() - lastMoveTime > moveDelay) {
+    if (currentPage == 0) {
+      handleMainPage();
+    } else if (currentPage == 1) {
+      handleDetailPage();
+    }
+    lastMoveTime = millis();
+  }
+
+  if (btnPressed) {
+    if (currentPage == 0) {
+      currentPage = 1;
+      selectedCursor = 0;
+      showDetailPage();
+    } else if (currentPage == 1) {
+      handleCursorAction();
+    }
+    delay(300);
+  }
+  delay(50);
+}
+
+void handleMainPage() {
+  if (yVal < 300) {
+    selectedCage--;
+    if (selectedCage < 0) selectedCage = 1;
+    showMainPage();
+  } else if (yVal > 700) {
+    selectedCage++;
+    if (selectedCage > 1) selectedCage = 0;
+    showMainPage();
+  }
+}
+
+void handleDetailPage() {
+  if (xVal < 300) {
+    selectedCursor--;
+    if (selectedCursor < 0) selectedCursor = maxCursor;
+    showDetailPage();
+  } else if (xVal > 700) {
+    selectedCursor++;
+    if (selectedCursor > maxCursor) selectedCursor = 0;
+    showDetailPage();
+  }
+}
+
+void handleCursorAction() {
+  if (selectedCursor == 3) {
+    currentPage = 0;
+    showMainPage();
+    return;
+  }
+
+  String cageCode = (selectedCage == 0) ? "CO" : "CT";
+  String deviceCode;
+  String state;
+
+  switch (selectedCursor) {
+    case 0:
+      deviceCode = "WN";
+      wnStatus[selectedCage] = !wnStatus[selectedCage];
+      state = wnStatus[selectedCage] ? "ON" : "OFF";
+      break;
+    case 1:
+      deviceCode = "DC";
+      dcStatus[selectedCage] = !dcStatus[selectedCage];
+      state = dcStatus[selectedCage] ? "ON" : "OFF";
+      break;
+    case 2:
+      deviceCode = "LD";
+      ldStatus[selectedCage] = !ldStatus[selectedCage];
+      state = ldStatus[selectedCage] ? "ON" : "OFF";
+      break;
+  }
+
+  String msg = "[HM_CON]" + cageCode + "@" + deviceCode + "@" + state + "\n";
+  BTSerial.print(msg);
+  Serial.print("Sent: ");
+  Serial.print(msg);
+
+  showDetailPage();
+}
+
+void showMainPage() {
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  if (selectedCage == 0) lcd.print(">Cage 1 EMPTY");
+  else lcd.print(" Cage 1 EMPTY");
+
+  lcd.setCursor(0, 1);
+  if (selectedCage == 1) lcd.print(">Cage 2 EMPTY");
+  else lcd.print(" Cage 2 EMPTY");
+}
+
+void showDetailPage() {
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print(sensorLine);
+
+  lcd.setCursor(0, 1);
+
+  // 각 상태를 4자리 문자열로 변환 (ON -> 'ON ' 빈칸 하나)
+  String wText = wnStatus[selectedCage] ? "WON " : "WOFF";
+  String dText = dcStatus[selectedCage] ? "DON " : "DOFF";
+  String lText = ldStatus[selectedCage] ? "LON " : "LOFF";
+
+  for (int i = 0; i < 16; i++) {
+    if (i == cursorPosition(selectedCursor)) {
+      lcd.print(">");
+    } else {
+      if (i >= 1 && i <= 4) {
+        lcd.print(wText[i - 1]);
+      } else if (i >= 6 && i <= 9) {
+        lcd.print(dText[i - 6]);
+      } else if (i >= 11 && i <= 14) {
+        lcd.print(lText[i - 11]);
+      } else if (i == 15) {
+        if (selectedCursor == 3) {
+          lcd.print(" "); // >만 출력
+        } else {
+          lcd.print(".");
+        }
+      } else {
+        lcd.print(" "); // 나머지는 공백
+      }
+    }
+  }
+}
+
+int cursorPosition(int cursor) {
+  switch (cursor) {
+    case 0: return 0;  // W
+    case 1: return 5;  // D
+    case 2: return 10; // L
+    case 3: return 15; // .
+    default: return -1;
+  }
+}

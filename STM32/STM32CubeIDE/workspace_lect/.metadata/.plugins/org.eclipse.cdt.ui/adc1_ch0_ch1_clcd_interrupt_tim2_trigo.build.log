@@ -1,0 +1,10 @@
+09:33:51 **** Incremental Build of configuration Debug for project adc1_ch0_ch1_clcd_interrupt_tim2_trigo ****
+make -j8 all 
+arm-none-eabi-size  adc1_ch0_ch1_clcd_interrupt_tim2_trigo.elf 
+   text	   data	    bss	    dec	    hex	filename
+  33288	    468	   2228	  35984	   8c90	adc1_ch0_ch1_clcd_interrupt_tim2_trigo.elf
+Finished building: default.size.stdout
+ 
+
+09:33:51 Build Finished. 0 errors, 0 warnings. (took 251ms)
+

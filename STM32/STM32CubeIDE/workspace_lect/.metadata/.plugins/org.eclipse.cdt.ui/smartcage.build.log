@@ -1,0 +1,27 @@
+19:33:16 **** Incremental Build of configuration Debug for project smartcage ****
+make -j8 all 
+arm-none-eabi-gcc "../Core/Src/main.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F411xE -c -I../Core/Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc -I../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -fcyclomatic-complexity -MMD -MP -MF"Core/Src/main.d" -MT"Core/Src/main.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Core/Src/main.o"
+../Core/Src/main.c: In function 'esp_event':
+../Core/Src/main.c:672:29: warning: unused variable 'led_state' [-Wunused-variable]
+  672 |                 const char *led_state =
+      |                             ^~~~~~~~~
+../Core/Src/main.c:671:29: warning: unused variable 'fan_state' [-Wunused-variable]
+  671 |                 const char *fan_state = (motor_state) ? "ON" : "OFF";
+      |                             ^~~~~~~~~
+../Core/Src/main.c:670:29: warning: unused variable 'win_state' [-Wunused-variable]
+  670 |                 const char *win_state = (servo_angle == 90) ? "ON" : "OFF";
+      |                             ^~~~~~~~~
+arm-none-eabi-gcc -o "smartcage.elf" @"objects.list"   -mcpu=cortex-m4 -T"C:\Users\INTEL 30\STM32CubeIDE\workspace_lect\smartcage\STM32F411RETX_FLASH.ld" --specs=nosys.specs -Wl,-Map="smartcage.map" -Wl,--gc-sections -static -u _printf_float --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: smartcage.elf
+ 
+arm-none-eabi-size  smartcage.elf 
+arm-none-eabi-objdump -h -S smartcage.elf  > "smartcage.list"
+   text	   data	    bss	    dec	    hex	filename
+  41044	    468	   4508	  46020	   b3c4	smartcage.elf
+Finished building: default.size.stdout
+ 
+Finished building: smartcage.list
+ 
+
+19:33:17 Build Finished. 0 errors, 3 warnings. (took 818ms)
+

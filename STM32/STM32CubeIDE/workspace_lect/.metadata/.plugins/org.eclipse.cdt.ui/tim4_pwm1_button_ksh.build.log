@@ -1,0 +1,10 @@
+09:33:54 **** Incremental Build of configuration Debug for project tim4_pwm1_button_ksh ****
+make -j8 all 
+arm-none-eabi-size  tim4_pwm1_button_ksh.elf 
+   text	   data	    bss	    dec	    hex	filename
+  17968	    112	   2072	  20152	   4eb8	tim4_pwm1_button_ksh.elf
+Finished building: default.size.stdout
+ 
+
+09:33:54 Build Finished. 0 errors, 0 warnings. (took 246ms)
+
